@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rafeek Restaurant - Menu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #b71c1c;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .menu-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .dish-info h3 {
+            margin: 0 0 5px;
+            color: #333;
+        }
+        .dish-category {
+            font-size: 0.85rem;
+            color: #777;
+            background: #eee;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .order-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .rate {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .order-btn {
+            background-color: #ff6f00;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .order-btn:hover {
+            background-color: #e65100;
+        }
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #2e7d32;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Rafeek Restaurant</h1>
+        <p>Authentic Taste • Freshly Prepared</p>
+    </header>
+
+    <div class="container">
+        {% for item in menu %}
+        <div class="menu-card">
+            <div class="dish-info">
+                <h3>{{ item.name }}</h3>
+                <span class="dish-category">{{ item.category }}</span>
+            </div>
+            <div class="order-section">
+                <span class="rate">₹{{ item.rate }}</span>
+                <button class="order-btn" onclick="placeOrder('{{ item.name }}', {{ item.rate }})">
+                    Order Now
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        function placeOrder(dishName, dishRate) {
+            fetch('/api/order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name: dishName, rate: dishRate })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const notif = document.getElementById('notification');
+                notif.innerText = data.message;
+                notif.style.display = 'block';
+                
+                // Hide notification after 3 seconds
+                setTimeout(() => {
+                    notif.style.display = 'none';
+                }, 3000);
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+
+</body>
+</html>
